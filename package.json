@@ -1,0 +1,29 @@
+{
+  "name": "byzantine-resilience-research",
+  "version": "1.0.0",
+  "description": "⚠️ Research prototype — not production hardened.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thethreethatsfour1/byzantine-resilience-research.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/thethreethatsfour1/byzantine-resilience-research/issues"
+  },
+  "homepage": "https://github.com/thethreethatsfour1/byzantine-resilience-research#readme",
+  "dependencies": {
+    "@noble/post-quantum": "^0.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
