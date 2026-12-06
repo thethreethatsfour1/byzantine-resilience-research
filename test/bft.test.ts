@@ -9,6 +9,7 @@ import {
   buildEcho,
   buildProposal,
   faultBound,
+  isSafetyViolation,
   quorumSize,
   verifyCertificate,
   verifyEvidence,
@@ -40,7 +41,7 @@ function assertAgreement(c: Cluster): void {
       const m = Math.min(a.log(DEV).length, b.log(DEV).length);
       for (let i = 0; i < m; i++) assert.equal(a.log(DEV)[i]?.stateHash, b.log(DEV)[i]?.stateHash, `${a.id}/${b.id} disagree at epoch ${i + 1}`);
     }
-    assert.ok(!a.evidence.some((e) => e.kind === 'conflicting-certificate'), 'no conflicting certificate may ever verify');
+    assert.ok(!a.evidence.some(isSafetyViolation), 'no conflicting certificate or fork may ever verify');
   }
 }
 
@@ -84,7 +85,8 @@ test('refutes B2: an echo cannot be relabelled to another value, voter, slot or 
     { stateHash: 'b'.repeat(64) }, { voter: 'r2' }, { epoch: 2 }, { view: 1 }, { chain: 'other-chain' }, { prevHash: 'c'.repeat(64) }, { deviceId: 'lock-9' },
   ];
   for (const m of mutations) victim.receive('net', { ...good, ...m } as EchoMsg);
-  assert.equal(victim.rejected['invalid-echo'], mutations.length);
+  // refused either at the boundary (malformed) or at signature check (invalid); never counted
+  assert.equal((victim.rejected['invalid-echo'] ?? 0) + (victim.rejected['malformed-echo'] ?? 0), mutations.length);
 });
 
 test('refutes B3: a proposal signature never verifies as an echo (domain separation)', () => {

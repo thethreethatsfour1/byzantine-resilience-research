@@ -12,7 +12,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type BftMessage, type CommitMsg, GENESIS_HASH, buildEcho, buildProposal, faultBound, verifyCertificate } from '../src/bft/gossipBft.ts';
+import { type BftMessage, type CommitMsg, GENESIS_HASH, buildEcho, buildProposal, faultBound, isSafetyViolation, verifyCertificate } from '../src/bft/gossipBft.ts';
 import { type SignatureScheme, cachedVerify, ed25519, mlDsa65 } from '../src/bft/scheme.ts';
 import { cluster } from './helpers.ts';
 
@@ -88,7 +88,7 @@ function runSeed(seed: number, scheme: SignatureScheme, stats: Stats): void {
     for (let i = 0; i < honest.length; i++) {
       const a = honest[i]!;
       a.log(DEV).forEach((entry, k) => assert.equal(entry.prevHash, k === 0 ? GENESIS_HASH : a.log(DEV)[k - 1]!.stateHash, `seed ${seed}: ${a.id} log not hash-linked`));
-      assert.ok(!a.evidence.some((x) => x.kind === 'conflicting-certificate'), `seed ${seed}: conflicting certificate verified at ${a.id}`);
+      assert.ok(!a.evidence.some(isSafetyViolation), `seed ${seed}: conflicting certificate or fork verified at ${a.id}`);
       for (let j = i + 1; j < honest.length; j++) {
         const b = honest[j]!;
         const m = Math.min(a.log(DEV).length, b.log(DEV).length);
@@ -99,7 +99,7 @@ function runSeed(seed: number, scheme: SignatureScheme, stats: Stats): void {
   const honest = [...c.replicas.values()];
   stats.seeds++;
   stats.commits += honest.reduce((s, r) => s + r.log(DEV).length, 0);
-  stats.equivocationProofs += honest.reduce((s, r) => s + r.evidence.filter((x) => x.kind !== 'conflicting-certificate').length, 0);
+  stats.equivocationProofs += honest.reduce((s, r) => s + r.evidence.filter((x) => !isSafetyViolation(x)).length, 0);
   if (livenessPromised) {
     stats.livenessChecks++;
     for (const r of honest) assert.equal(r.head(DEV).epoch, epochs, `seed ${seed}: liveness with honest proposers and no drops (${r.id} at ${r.head(DEV).epoch})`);

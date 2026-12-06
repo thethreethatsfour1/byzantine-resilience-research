@@ -8,7 +8,9 @@ transferable equivocation proofs. TypeScript, one runtime dependency, Node ≥ 2
 **Status: research reference, v2.0.0 (2026-12-06). Not production software.** It is also a worked case
 study: v1 of this repository looked plausible and was wrong in twelve specific ways. Every one of them is
 kept, frozen, in [`legacy/`](legacy/) and reproduced by an executable test, next to the v2 test that
-refutes it.
+refutes it. The first v2 draft then went through an independent adversarial review, which found 18
+further ways to break it; all 18 are fixed and their attack tests now run as regression tests
+(see [Independent adversarial review](#independent-adversarial-review)).
 
 ## Evidence ladder: what each claim rests on
 
@@ -16,11 +18,13 @@ refutes it.
 |---|---|---|
 | Each aggregator matches its paper's definition and precondition | **CODE-PROVEN**: hand-computed cases | `npm test` (`test/aggregators.test.ts`) |
 | BFT safety: never two committed values for one (device, epoch) with ≤ f Byzantine members and an asynchronous network | **PROOF SKETCH** (below) + **CODE-PROVEN** on seeded adversarial schedules, checked every round | `npm test`, `npm run fuzz` |
-| The safety tests can detect the bugs they guard against | **CODE-PROVEN**: mutation sweep, control arm first, 8/8 safety-critical mutants killed | `npm run mutation` |
+| No input can crash a replica, make it store a non-canonical state, or reach its state through a shared reference | **CODE-PROVEN**: the review's 18 attack tests (all refuted) and 27 isolating controls, plus 11 regression tests | `test/review_*.test.ts` |
+| Optional external validity: with a `validateState` predicate, no state an honest predicate rejects can commit | **CODE-PROVEN** (positive and negative arm) | `test/review_regressions.test.ts` |
+| The tests can detect the bugs they guard against | **CODE-PROVEN**: mutation sweep, control arm first, **14/14** planted bugs killed, each by the test written for it | `npm run mutation` |
 | Liveness when the designated proposer is honest and messages are delivered | **CODE-PROVEN** in simulation | `test/bft_property.test.ts` |
 | Robustness of each aggregator under six standard attacks | **SIMULATION**: synthetic Gaussian gradients, not real training | `npm run bench` → [`bench/RESULTS.md`](bench/RESULTS.md) |
 | Differential privacy of any robust aggregator | **NOT CLAIMED**. `src/dp.ts` gives clipping and the Gaussian mechanism with the sensitivity stated explicitly; nothing more | — |
-| Networking, view change / leader rotation, persistence, dynamic membership, flood resistance, formal verification | **NOT IMPLEMENTED** | — |
+| Networking, view change / leader rotation, persistence, dynamic membership, flood resistance, formal verification | **NOT IMPLEMENTED**. Without persistence a restarted replica forgets its echo and proposal locks, so one restart of an honest replica while f members are Byzantine can break safety | — |
 
 ## What the audit found in v1, and where each finding is checked
 
@@ -72,6 +76,27 @@ prefix of one hash-linked chain. This uses no timing assumption: reordering, dup
 cannot break it. **Liveness is not guaranteed** if the designated proposer is faulty (there is no view
 change); a faulty proposer can stall its slot, never fork it.
 
+**Hardening.** Every inbound message is normalised at the boundary before any logic sees it:
+- each field is read once and only known fields survive;
+- `state` is rebuilt from its canonical JSON, with depth ≤ 64 and size ≤ 64 KB;
+- `-0`, array side-properties, getters, proxies and later mutation of the sender's object therefore
+  cannot reach stored state.
+
+Every outbound message is a fresh copy, stored objects are deep-frozen and accessors return copies, so
+holding a gossiped object gives no handle on a replica. Certificates are stored and re-gossiped with
+exactly q valid echoes; a padded certificate measured 483,987 characters on re-gossip before this and
+915 after. `receive()` never throws, and catch-up is iterative.
+
+Misbehaviour proofs come in four kinds: proposer equivocation, voter equivocation, conflicting
+certificates, and fork. Each carries two signed artefacts that verify on their own, so no proof can
+be fabricated against a member who followed the protocol.
+
+**External validity (optional).** Agreement is not validity: without a predicate, a Byzantine
+designated proposer can get any well-formed state certified on its slots (one slot in n), for example
+"door unlocked". With `validateState`, an honest replica echoes only states the predicate accepts.
+Every certificate contains at least q − f ≥ 1 honest echo, so every committed state passed an honest
+replica's predicate (validated Byzantine agreement, Cachin, Kursawe, Petzold & Shoup 2001).
+
 **Prior art, named.** The protocol is a careful composition of known constructions, not a new algorithm:
 signed echo / Byzantine consistent broadcast (Reiter 1994; Cachin, Guerraoui & Rodrigues 2011),
 Byzantine quorum sizing for arbitrary n (Malkhi & Reiter 1998), quorum certificates (Castro & Liskov 1999;
@@ -110,11 +135,12 @@ IPM ε = 0.1 at f = 5. **It survived**: v1 had lower error on 5 / 50 and 0 / 50 
 
 ```sh
 npm install
-npm test            # 38 tests: aggregators, DP, 12 legacy witnesses, BFT unit + adversarial property tests
+npm test            # 97 tests: aggregators, DP, 12 legacy witnesses, BFT unit + adversarial property tests,
+                    #   the independent review's 18 attacks + 27 controls + 3 API tests, 11 regressions
 npm run typecheck   # strict tsc over src/, test/, bench/
 npm run bench       # regenerates bench/RESULTS.md and bench/results.json (about 5 s)
 npm run fuzz        # 3,000 Ed25519 + 60 ML-DSA-65 adversarial schedules
-npm run mutation    # plants 8 safety-critical bugs one at a time; each must be caught (needs python3)
+npm run mutation    # control first, then plants 14 bugs one at a time; each must be caught (needs python3)
 ```
 
 ```ts
@@ -124,6 +150,32 @@ import { mlDsa65 } from './src/bft/scheme.ts';
 ```
 
 `src/rng.ts` is a seeded generator for reproducible simulations only. Never use it for keys or noise.
+
+## Independent adversarial review
+
+The first v2 draft was handed to a separate reviewer: one AI agent, not a human expert, and no other
+external peer. It got the code and the claimed properties, but not the safety argument, and was told to
+treat the code as wrong until it failed to break it. It reported **18 demonstrated breaks**, each with a
+failing test and an isolating control (report summary):
+
+| severity | finding | precondition |
+|---|---|---|
+| HIGH | a Byzantine relay's extra field or deep state crashed every honest replica at commit, and the crash stalled an honest-proposer slot | none |
+| CRITICAL / HIGH | double-fetch, stored-object mutation and outbound aliasing let a caller or listener steer what honest replicas sign or store | messages delivered by reference |
+| MEDIUM | `-0` and array side-properties made honest replicas store different states under one hash; a fabricated "conflicting certificate" proof verified; a throwing getter escaped `receive()` | none / by reference |
+| LOW | an honest proposer could incriminate itself through the API; certificate restore recursed without bound; two evidence gaps; padded certificates were re-gossiped | — |
+
+**What held,** per the reviewer: the core quorum and echo-lock argument at the `stateHash` level,
+against colluding Byzantine minorities (120 seeds, 2,430 commits, no split), signature relabelling,
+certificate counting, 104 malformed messages, replay storms and the ML-DSA wiring.
+
+**Status.** All 18 are fixed. The reviewer's attack suite is kept in
+[`test/review_attacks.test.ts`](test/review_attacks.test.ts), verbatim apart from a header note; its 18
+tests failed on the reviewed snapshot and now pass. The reviewer also quantified the limits this README
+states (no view change, no persistence, validity only with a predicate). The repository author fixed
+the breaks. Midway through, the reviewer re-ran its suite against a copy of the in-progress fixes and
+found 17 of 18 already refuted. The last two fixes, outbound copies and trimmed re-gossip, came after
+the review ended; they are verified by the reviewer's own tests, not re-reviewed.
 
 ## References
 
@@ -137,6 +189,7 @@ import { mlDsa65 } from './src/bft/scheme.ts';
 - M. K. Reiter. *Secure Agreement Protocols: Reliable and Atomic Group Multicast in Rampart.* CCS 1994. C. Cachin, R. Guerraoui, L. Rodrigues. *Introduction to Reliable and Secure Distributed Programming.* Springer 2011.
 - D. Malkhi, M. Reiter. *Byzantine Quorum Systems.* Distributed Computing 11(4), 1998.
 - M. Castro, B. Liskov. *Practical Byzantine Fault Tolerance.* OSDI 1999. M. Yin, D. Malkhi, M. K. Reiter, G. Golan Gueta, I. Abraham. *HotStuff: BFT Consensus with Linearity and Responsiveness.* PODC 2019.
+- C. Cachin, K. Kursawe, F. Petzold, V. Shoup. *Secure and Efficient Asynchronous Broadcast Protocols.* CRYPTO 2001 (external validity).
 - V. Buterin, V. Griffith. *Casper the Friendly Finality Gadget.* arXiv:1710.09437, 2017. P. Civit, S. Gilbert, V. Gramoli. *Polygraph: Accountable Byzantine Agreement.* ICDCS 2021.
 - NIST FIPS 204, *Module-Lattice-Based Digital Signature Standard*, 2024. RFC 8785, *JSON Canonicalization Scheme*, 2020.
 
