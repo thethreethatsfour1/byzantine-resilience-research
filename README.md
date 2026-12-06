@@ -5,12 +5,13 @@ mean, FLTrust) with a seeded **adversarial benchmark**, and a small **signed-ech
 replicated device registries with ML-DSA (FIPS 204) signatures, transferable commit certificates and
 transferable equivocation proofs. TypeScript, one runtime dependency, Node ≥ 22.18.
 
-**Status: research reference, v2.0.0 (2026-12-06). Not production software.** It is also a worked case
+**Status: research reference, v2.1.0 (2026-12-06). Not production software.** It is also a worked case
 study: v1 of this repository looked plausible and was wrong in twelve specific ways. Every one of them is
 kept, frozen, in [`legacy/`](legacy/) and reproduced by an executable test, next to the v2 test that
 refutes it. The first v2 draft then went through an independent adversarial review, which found 18
-further ways to break it; all 18 are fixed and their attack tests now run as regression tests
-(see [Independent adversarial review](#independent-adversarial-review)).
+further ways to break it; all 18 are fixed and their attack tests now run as regression tests. A second
+adversarial round then attacked the fixes themselves and found 9 more defects (none HIGH or CRITICAL),
+fixed in v2.1.0 (see [Independent adversarial review](#independent-adversarial-review)).
 
 ## Evidence ladder: what each claim rests on
 
@@ -18,9 +19,11 @@ further ways to break it; all 18 are fixed and their attack tests now run as reg
 |---|---|---|
 | Each aggregator matches its paper's definition and precondition | **CODE-PROVEN**: hand-computed cases | `npm test` (`test/aggregators.test.ts`) |
 | BFT safety: never two committed values for one (device, epoch) with ≤ f Byzantine members and an asynchronous network | **PROOF SKETCH** (below) + **CODE-PROVEN** on seeded adversarial schedules, checked every round | `npm test`, `npm run fuzz` |
-| No input can crash a replica, make it store a non-canonical state, or reach its state through a shared reference | **CODE-PROVEN**: the review's 18 attack tests (all refuted) and 27 isolating controls, plus 11 regression tests | `test/review_*.test.ts` |
+| No message can make a replica throw, store a non-canonical state, or sign or store anything an attacker steers through a shared reference, whether messages arrive as bytes, as structured clones or as live objects (getters, Proxies) | **CODE-PROVEN**: the first review's 18 attack tests (all refuted), 27 isolating controls and 3 API tests, 11 regressions, and the second round's 23 attacks, each with an isolating control | `test/review_*.test.ts`, `test/boundary_attacks.test.ts` |
+| Bounded work per message: whatever a Proxy or accessor claims, a replica reads each message property at most once, examines at most 4n+16 certificate entries, and stops encoding a state at the 64 KB budget | **CODE-PROVEN** for the vectors tested (lying `length`, lying `ownKeys`, arrays that grow while encoded, a read-counting Proxy over every message type) | `test/boundary_attacks.test.ts` A1–A4, R3-1–R3-7 |
+| Availability against a party in the SAME JavaScript realm (in-process delivery by reference) | **NOT CLAIMED**: such a party runs code inside our call (its getters and traps) and can stall the event loop directly | — |
 | Optional external validity: with a `validateState` predicate, no state an honest predicate rejects can commit | **CODE-PROVEN** (positive and negative arm) | `test/review_regressions.test.ts` |
-| The tests can detect the bugs they guard against | **CODE-PROVEN**: mutation sweep, control arm first, **14/14** planted bugs killed, each by the test written for it | `npm run mutation` |
+| The tests can detect the bugs they guard against | **CODE-PROVEN**: mutation sweep, control arm first, **31/31** planted bugs killed (the original 14, plus 17 that each remove one layer of the boundary hardening), each by the test written for it | `npm run mutation` |
 | Liveness when the designated proposer is honest and messages are delivered | **CODE-PROVEN** in simulation | `test/bft_property.test.ts` |
 | Robustness of each aggregator under six standard attacks | **SIMULATION**: synthetic Gaussian gradients, not real training | `npm run bench` → [`bench/RESULTS.md`](bench/RESULTS.md) |
 | Differential privacy of any robust aggregator | **NOT CLAIMED**. `src/dp.ts` gives clipping and the Gaussian mechanism with the sensitivity stated explicitly; nothing more | — |
@@ -77,15 +80,25 @@ cannot break it. **Liveness is not guaranteed** if the designated proposer is fa
 change); a faulty proposer can stall its slot, never fork it.
 
 **Hardening.** Every inbound message is normalised at the boundary before any logic sees it:
-- each field is read once and only known fields survive;
-- `state` is rebuilt from its canonical JSON, with depth ≤ 64 and size ≤ 64 KB;
-- `-0`, array side-properties, getters, proxies and later mutation of the sender's object therefore
-  cannot reach stored state.
+- each property is read **at most once**, `kind` and array lengths included (a read-counting Proxy over
+  every message type enforces this), and only known fields survive;
+- `state` is rebuilt from its canonical JSON with depth ≤ 64, and the 64 KB budget is enforced *while*
+  encoding, so an oversized or hostile state costs at most the budget;
+- a Proxy inside `state` is refused: its `ownKeys` or `length` trap can claim millions of entries for
+  O(1) attacker memory (5,000,000 claimed keys cost 14.4 s inside one `Object.keys` call on Node 24,
+  and normalisation runs before any signature check, so this needed no key);
+- `-0`, array side-properties, getters and later mutation of the sender's object therefore cannot reach
+  stored state.
 
-Every outbound message is a fresh copy, stored objects are deep-frozen and accessors return copies, so
-holding a gossiped object gives no handle on a replica. Certificates are stored and re-gossiped with
-exactly q valid echoes; a padded certificate measured 483,987 characters on re-gossip before this and
-915 after. `receive()` never throws, and catch-up is iterative.
+Every outbound message is a fresh copy; stored objects, recorded evidence included, are deep-frozen;
+accessors (`log`, `committedAt`, `certificateAt`, `evidence`, `rejected`, and the value `propose`
+returns) give frozen objects or detached copies; and the member keys and secret key are copied at
+construction, so neither a listener holding a gossiped object nor a later edit of the caller's
+membership `Map` reaches a replica. Certificates are stored and re-gossiped with exactly q valid echoes;
+a padded certificate measured 483,987 characters on re-gossip before this and 915 after. `receive()`
+never throws, and catch-up is iterative. To act on a misbehaviour proof, use `acceptEvidence(m, ev)`:
+it returns the frozen snapshot it verified, so a live object cannot answer one `kind` to the verifier
+and another to the caller.
 
 Misbehaviour proofs come in four kinds: proposer equivocation, voter equivocation, conflicting
 certificates, and fork. Each carries two signed artefacts that verify on their own, so no proof can
@@ -98,11 +111,15 @@ Every certificate contains at least q − f ≥ 1 honest echo, so every committe
 replica's predicate (validated Byzantine agreement, Cachin, Kursawe, Petzold & Shoup 2001).
 
 **Prior art, named.** The protocol is a careful composition of known constructions, not a new algorithm:
-signed echo / Byzantine consistent broadcast (Reiter 1994; Cachin, Guerraoui & Rodrigues 2011),
+signed echo / Byzantine consistent broadcast (Reiter 1994; Cachin, Guerraoui & Rodrigues 2011; Bracha's
+reliable broadcast, 1987, is the unsigned ancestor),
 Byzantine quorum sizing for arbitrary n (Malkhi & Reiter 1998), quorum certificates (Castro & Liskov 1999;
 Yin et al. 2019), and accountable equivocation evidence (Buterin & Griffith 2017; Civit, Gilbert & Gramoli
-2021). What is distinctive here is the method, not the mechanism: each defect is kept executable against
-the frozen original and refuted against v2, and the safety tests are themselves mutation-tested.
+2021). The boundary hardening is also standard practice, not research: read-once normalisation is the
+fix for double-fetch bugs (Jurczyk & Coldwind 2013; Wang et al., USENIX Security 2017), and copy-in /
+copy-out of mutable state is defensive copying. What is distinctive here is the method, not the
+mechanism: each defect is kept executable against the frozen original and refuted against v2, and the
+safety tests are themselves mutation-tested.
 
 ## Benchmark (simulation)
 
@@ -135,12 +152,14 @@ IPM ε = 0.1 at f = 5. **It survived**: v1 had lower error on 5 / 50 and 0 / 50 
 
 ```sh
 npm install
-npm test            # 97 tests: aggregators, DP, 12 legacy witnesses, BFT unit + adversarial property tests,
-                    #   the independent review's 18 attacks + 27 controls + 3 API tests, 11 regressions
+npm test            # 120 tests: aggregators, DP, 12 legacy witnesses, BFT unit + adversarial property tests,
+                    #   the independent review's 18 attacks + 27 controls + 3 API tests, 11 regressions,
+                    #   and the second round's 23 boundary attacks
 npm run typecheck   # strict tsc over src/, test/, bench/
 npm run bench       # regenerates bench/RESULTS.md and bench/results.json (about 5 s)
 npm run fuzz        # 3,000 Ed25519 + 60 ML-DSA-65 adversarial schedules
-npm run mutation    # control first, then plants 14 bugs one at a time; each must be caught (needs python3)
+npm run mutation    # control first, then plants 31 bugs one at a time; each must be caught (needs python3;
+                    #   BFT_TEST_CONCURRENCY=2 bounds the per-mutant test fan-out on a shared machine)
 ```
 
 ```ts
@@ -175,7 +194,35 @@ tests failed on the reviewed snapshot and now pass. The reviewer also quantified
 states (no view change, no persistence, validity only with a predicate). The repository author fixed
 the breaks. Midway through, the reviewer re-ran its suite against a copy of the in-progress fixes and
 found 17 of 18 already refuted. The last two fixes, outbound copies and trimmed re-gossip, came after
-the review ended; they are verified by the reviewer's own tests, not re-reviewed.
+the review ended and were not re-reviewed by it.
+
+### Second adversarial round (v2.1.0, 2026-12-06)
+
+A different AI agent instance, which had written neither v2 nor its fixes, then attacked the v2.0.0
+commit (`7345958`) specifically at its ownership boundary, with the same one-switch method: every
+attack has an isolating control on the identical schedule. The review's own BREAK-5c witness (outbound
+aliasing) was already refuted at `7345958` (it still fails on the reviewed snapshot, which is the
+positive control for the witness). Of 16 fresh attacks, **8 failed on v2.0.0**:
+
+| severity | finding | precondition |
+|---|---|---|
+| MEDIUM (×3) | unbounded work from one tiny message, **without any key** (normalisation runs before signature checks): a certificate whose `echoes` Proxy reports a small `length` to the 4n+16 cap and a growing one to the loop (20,000 entries read); a `state` Proxy whose `length` grows on every read (200,000 reads); a `state` Proxy whose `ownKeys` trap claims 300,000 keys | delivery by reference |
+| LOW (claim) | "each field is read once" was false: `kind` was read twice and `echoes.length` five times; `verifyEvidence` read `kind` three times | delivery by reference |
+| LOW (×4) | the second identical `propose()` returned the replica's internal frozen proposal; recorded evidence was a mutable public array; a later edit of the caller's membership `Map` (or of a key buffer inside it) changed who counts while q stayed fixed; no way to act on exactly the evidence that verified | API / configuration |
+
+A ninth defect of the same MEDIUM class surfaced while attacking the fix: **with no Proxy at all**, a
+plain getter on an array element that appends to its own array made one message cost 200,000 getter
+calls (bounded only by the attacker's own cap), because the array length was re-read on every
+iteration. Refusing Proxies alone would not have closed it; reading the length once does.
+
+All 9 are fixed in v2.1.0. The fixes were then attacked again with 7 further tests (budget exactness
+at the 65,536 / 65,537-character boundary over 600 random states, a Proxy ten levels deep, hostile
+`length` values, prototype-filled array holes, hostile `acceptEvidence` input, an array that grows while
+being encoded); **those 7 were written by the same agent that wrote the fixes, so they are not
+independent.** In the second round no HIGH or CRITICAL defect was found against the stated threat
+model, and none is known to remain. Both rounds' reviewers were AI agents of the same model family as
+the author; no external human or cross-vendor peer reviewed any of this (the cross-vendor peer was
+quota-blocked until 2026-12-10 at the time).
 
 ## References
 
@@ -197,7 +244,21 @@ the review ended; they are verified by the reviewer's own tests, not re-reviewed
 
 v1 (February 2026) and v2 (December 2026) by Mat Haines; v2 was written with an AI coding assistant and
 checked against the papers above, and every number in this README comes from a test or from
-`npm run bench`. No third-party code is copied; algorithms are implemented from their papers. Runtime
-dependency: [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) (MIT).
+`npm run bench`. Review provenance: the first adversarial review covered the v2.0.0 draft whose
+`src/bft/` files had these SHA-256 digests (`net.ts` and `scheme.ts` are unchanged since):
+
+```
+ea80b319022e60f0f12dcd25c81cdcdd3214a5b34968fbb7babcdf42374b177d  src/bft/canonical.ts
+f6ab0999b4b5e461887b407530838b3d41f12f66f0977d51a8331a192694a6d9  src/bft/gossipBft.ts
+08b3905e5396d016783bbd30f1d9c64865744f599f4ba8f64fc3b63c0faf9d21  src/bft/net.ts
+788c698c638b6e1cd6772ce759ff028c3dada5485b6025a5fae316db3f5c6de4  src/bft/scheme.ts
+```
+
+The second round covered commit `7345958` (v2.0.0) and the v2.1.0 fixes. Both reviewers were AI agents.
+
+No third-party code is copied; algorithms are implemented from their papers. Runtime dependency:
+[`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) (MIT). Note for readers of the
+history: the v1 commit `74dfa1e` (February 2026) accidentally committed `node_modules/` (757 files of
+public npm packages under their own licences); v2 removed them and ignores the directory.
 
 Licensed under the [Apache License 2.0](LICENSE).

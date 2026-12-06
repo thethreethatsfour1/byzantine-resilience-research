@@ -1,6 +1,6 @@
 {
   "name": "byzantine-resilience-research",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Paper-faithful Byzantine-robust aggregation (Krum, Multi-Krum, Bulyan, trimmed mean, median, FLTrust) with an adversarial benchmark, and a signed-echo BFT agreement for device registries with ML-DSA signatures, transferable commit certificates and equivocation proofs. Research reference, not production.",
   "type": "module",
   "license": "Apache-2.0",

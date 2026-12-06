@@ -17,14 +17,20 @@
  * Byzantine replicas and an asynchronous network that may reorder, duplicate, drop or tamper with
  * messages, and whether the transport delivers copies or shared references.
  *
- * INPUT AND OUTPUT HARDENING (added after an independent adversarial review, 2026-12-06): every
- * inbound message is NORMALISED at the boundary before any logic sees it. Each field is read exactly
- * once, only the known fields survive, `state` is re-built from its canonical JSON (bounded depth
- * and size), so -0, array side-properties, getters, proxies and later mutation of the sender's object
- * cannot reach stored state. Every outbound message is a fresh copy, stored objects are deep-frozen,
- * and accessors return frozen objects or copies, so a listener holding a gossiped object cannot
- * reach this replica's state either. Certificates are stored and re-gossiped with exactly q valid
- * echoes (attacker padding is dropped). `receive()` never throws. Catch-up is iterative.
+ * INPUT AND OUTPUT HARDENING (added after an independent adversarial review, 2026-12-06, and tightened
+ * after a second adversarial round the same day): every inbound message is NORMALISED at the boundary
+ * before any logic sees it. Each property of the message is read AT MOST ONCE (a read-counting Proxy
+ * test enforces this, including `kind` and array lengths), only the known fields survive, and `state`
+ * is re-built from its canonical JSON with depth <= 64 and the 64 KB budget enforced WHILE encoding,
+ * so -0, array side-properties, getters, later mutation of the sender's object and Proxies (refused
+ * inside `state`; their traps could claim millions of keys for O(1) attacker memory) cannot reach
+ * stored state or buy unbounded work. Every outbound message is a fresh copy; stored objects,
+ * including recorded evidence, are deep-frozen; accessors return frozen objects or copies; and the
+ * membership and secret key are copied at construction, so neither a listener holding a gossiped
+ * object nor a later edit of the caller's config reaches this replica's state. Certificates are stored
+ * and re-gossiped with exactly q valid echoes (attacker padding is dropped). `receive()` never throws.
+ * Catch-up is iterative. Under by-reference delivery the sender runs code inside our call (getters,
+ * Proxy traps), so availability against a co-resident party is NOT claimed; safety and no-throw are.
  *
  * EXTERNAL VALIDITY (optional): agreement is not validity. Without a predicate, a Byzantine
  * designated proposer can get ANY well-formed state certified on its slots. With
@@ -104,7 +110,14 @@ export type Evidence =
   | { kind: 'fork'; a: CommitMsg; b: CommitMsg };
 
 /** True for the evidence kinds that can only exist if the fault bound f was exceeded. */
-export const isSafetyViolation = (e: Evidence): boolean => e.kind === 'conflicting-certificates' || e.kind === 'fork';
+export const isSafetyViolation = (e: Evidence): boolean => {
+  try {
+    const k = e.kind; // read once
+    return k === 'conflicting-certificates' || k === 'fork';
+  } catch {
+    return false;
+  }
+};
 
 export function faultBound(n: number): number {
   if (!Number.isInteger(n) || n < 1) throw new RangeError('n must be a positive integer');
@@ -136,30 +149,29 @@ const isSig = (x: unknown): x is string => typeof x === 'string' && x.length > 0
 function normaliseState(state: unknown): { canon: string; value: unknown } | null {
   let canon: string;
   try {
-    canon = canonicalJson(state, MAX_CANONICAL_DEPTH);
+    canon = canonicalJson(state, MAX_CANONICAL_DEPTH, MAX_STATE_CHARS); // stops as soon as the budget is exceeded
   } catch {
     return null;
   }
-  if (canon.length > MAX_STATE_CHARS) return null;
   return { canon, value: JSON.parse(canon) };
 }
 
-function deepFreeze<T>(v: T): T {
-  if (typeof v === 'object' && v !== null && !Object.isFrozen(v)) {
+function deepFreeze<T>(v: T, seen: Set<object> = new Set()): T {
+  // recurse even into already-frozen objects: a shallow-frozen parent must not hide a mutable child
+  if (typeof v === 'object' && v !== null && !seen.has(v)) {
+    seen.add(v);
     Object.freeze(v);
-    for (const k of Object.keys(v as object)) deepFreeze((v as Record<string, unknown>)[k]);
+    for (const k of Object.keys(v as object)) deepFreeze((v as Record<string, unknown>)[k], seen);
   }
   return v;
 }
 
-/** Read every field once, keep only known fields, re-build `state`. Null if the shape is wrong. */
-export function normaliseProposal(raw: unknown): ProposeMsg | null {
+/** Proposal fields of an object whose `kind` the caller has ALREADY read: every other field read exactly once. */
+function proposalFields(r: Record<string, unknown>): ProposeMsg | null {
   try {
-    if (typeof raw !== 'object' || raw === null) return null;
-    const r = raw as Record<string, unknown>;
-    const [kind, chain, deviceId, epoch, view, prevHash, stateHash, proposer, sig, state] =
-      [r.kind, r.chain, r.deviceId, r.epoch, r.view, r.prevHash, r.stateHash, r.proposer, r.sig, r.state];
-    if (kind !== 'propose' || !isStr(chain) || !isStr(deviceId) || !isNat(epoch) || epoch < 1 || view !== 0) return null;
+    const [chain, deviceId, epoch, view, prevHash, stateHash, proposer, sig, state] =
+      [r.chain, r.deviceId, r.epoch, r.view, r.prevHash, r.stateHash, r.proposer, r.sig, r.state];
+    if (!isStr(chain) || !isStr(deviceId) || !isNat(epoch) || epoch < 1 || view !== 0) return null;
     if (!isHash(prevHash) || !isHash(stateHash) || !isStr(proposer) || !isSig(sig)) return null;
     const st = normaliseState(state);
     if (!st) return null;
@@ -169,13 +181,11 @@ export function normaliseProposal(raw: unknown): ProposeMsg | null {
   }
 }
 
-export function normaliseEcho(raw: unknown): EchoMsg | null {
+function echoFields(r: Record<string, unknown>): EchoMsg | null {
   try {
-    if (typeof raw !== 'object' || raw === null) return null;
-    const r = raw as Record<string, unknown>;
-    const [kind, chain, deviceId, epoch, view, prevHash, stateHash, voter, sig] =
-      [r.kind, r.chain, r.deviceId, r.epoch, r.view, r.prevHash, r.stateHash, r.voter, r.sig];
-    if (kind !== 'echo' || !isStr(chain) || !isStr(deviceId) || !isNat(epoch) || epoch < 1 || view !== 0) return null;
+    const [chain, deviceId, epoch, view, prevHash, stateHash, voter, sig] =
+      [r.chain, r.deviceId, r.epoch, r.view, r.prevHash, r.stateHash, r.voter, r.sig];
+    if (!isStr(chain) || !isStr(deviceId) || !isNat(epoch) || epoch < 1 || view !== 0) return null;
     if (!isHash(prevHash) || !isHash(stateHash) || !isStr(voter) || !isSig(sig)) return null;
     return { kind: 'echo', chain, deviceId, epoch, view, prevHash, stateHash, voter, sig };
   } catch {
@@ -183,16 +193,16 @@ export function normaliseEcho(raw: unknown): EchoMsg | null {
   }
 }
 
-export function normaliseCommit(raw: unknown, maxEchoes = 1024): CommitMsg | null {
+function commitFields(r: Record<string, unknown>, maxEchoes: number): CommitMsg | null {
   try {
-    if (typeof raw !== 'object' || raw === null) return null;
-    const r = raw as Record<string, unknown>;
-    const [kind, proposal, echoes] = [r.kind, r.proposal, r.echoes];
-    if (kind !== 'commit' || !Array.isArray(echoes) || echoes.length > maxEchoes) return null;
+    const [proposal, echoes] = [r.proposal, r.echoes];
+    if (!Array.isArray(echoes)) return null;
+    const len: unknown = echoes.length; // read ONCE: a Proxy must not report a small length to the cap and a huge one to the loop
+    if (typeof len !== 'number' || !Number.isSafeInteger(len) || len < 0 || len > maxEchoes) return null;
     const p = normaliseProposal(proposal);
     if (!p) return null;
     const list: { voter: string; sig: string }[] = [];
-    for (let i = 0; i < echoes.length; i++) {
+    for (let i = 0; i < len; i++) {
       const e = echoes[i] as Record<string, unknown> | null;
       if (typeof e !== 'object' || e === null) continue;
       const [voter, sig] = [e.voter, e.sig];
@@ -202,6 +212,33 @@ export function normaliseCommit(raw: unknown, maxEchoes = 1024): CommitMsg | nul
   } catch {
     return null;
   }
+}
+
+/** Read `kind` once; null unless it equals `want`. */
+function kindIs(raw: unknown, want: string): Record<string, unknown> | null {
+  try {
+    if (typeof raw !== 'object' || raw === null) return null;
+    const r = raw as Record<string, unknown>;
+    return r.kind === want ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Read every field once, keep only known fields, re-build `state`. Null if the shape is wrong. */
+export function normaliseProposal(raw: unknown): ProposeMsg | null {
+  const r = kindIs(raw, 'propose');
+  return r ? proposalFields(r) : null;
+}
+
+export function normaliseEcho(raw: unknown): EchoMsg | null {
+  const r = kindIs(raw, 'echo');
+  return r ? echoFields(r) : null;
+}
+
+export function normaliseCommit(raw: unknown, maxEchoes = 1024): CommitMsg | null {
+  const r = kindIs(raw, 'commit');
+  return r ? commitFields(r, maxEchoes) : null;
 }
 
 /** Deterministic proposer for a slot: members sorted by id, rotated by a hash of the device id. */
@@ -302,19 +339,48 @@ const sameSlot = (a: { deviceId: string; epoch: number; view: number }, b: { dev
 const differ = (a: { stateHash: string; prevHash: string }, b: { stateHash: string; prevHash: string }) =>
   a.stateHash !== b.stateHash || a.prevHash !== b.prevHash;
 
-/** Offline misbehaviour-proof check. Both artefacts must verify on their own. */
-export function verifyEvidence(m: Membership, ev: Evidence): boolean {
+/**
+ * Read a misbehaviour proof ONCE into a detached, deep-frozen snapshot: `kind`, `a` and `b` are each read
+ * exactly once and each artefact is normalised. Null if the shape is wrong. Callers that ACT on evidence
+ * should act on this snapshot (or on `acceptEvidence`'s result), never on the object they were handed:
+ * a live object can answer one `kind` to the verifier and another to the caller afterwards.
+ */
+export function normaliseEvidence(raw: unknown, maxEchoes = 1024): Evidence | null {
+  try {
+    if (typeof raw !== 'object' || raw === null) return null;
+    const r = raw as Record<string, unknown>;
+    const [kind, a, b] = [r.kind, r.a, r.b];
+    if (kind === 'proposer-equivocation') {
+      const x = normaliseProposal(a), y = normaliseProposal(b);
+      return x && y ? deepFreeze({ kind, a: x, b: y }) : null;
+    }
+    if (kind === 'voter-equivocation') {
+      const x = normaliseEcho(a), y = normaliseEcho(b);
+      return x && y ? deepFreeze({ kind, a: x, b: y }) : null;
+    }
+    if (kind === 'conflicting-certificates' || kind === 'fork') {
+      const x = normaliseCommit(a, maxEchoes), y = normaliseCommit(b, maxEchoes);
+      return x && y ? deepFreeze({ kind, a: x, b: y }) : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Both artefacts of an ALREADY NORMALISED proof must verify on their own. */
+function evidenceValid(m: Membership, ev: Evidence): boolean {
   try {
     if (ev.kind === 'proposer-equivocation') {
-      const a = normaliseProposal(ev.a), b = normaliseProposal(ev.b);
-      return !!a && !!b && proposalValid(m, a) && proposalValid(m, b) && a.proposer === b.proposer && sameSlot(a, b) && differ(a, b);
+      const { a, b } = ev;
+      return proposalValid(m, a) && proposalValid(m, b) && a.proposer === b.proposer && sameSlot(a, b) && differ(a, b);
     }
     if (ev.kind === 'voter-equivocation') {
-      const a = normaliseEcho(ev.a), b = normaliseEcho(ev.b);
-      return !!a && !!b && echoValid(m, a) && echoValid(m, b) && a.voter === b.voter && sameSlot(a, b) && differ(a, b);
+      const { a, b } = ev;
+      return echoValid(m, a) && echoValid(m, b) && a.voter === b.voter && sameSlot(a, b) && differ(a, b);
     }
-    const a = normaliseCommit(ev.a), b = normaliseCommit(ev.b);
-    if (!a || !b || !certificateVoters(m, a) || !certificateVoters(m, b)) return false;
+    const { a, b } = ev;
+    if (!certificateVoters(m, a) || !certificateVoters(m, b)) return false;
     const pa = a.proposal, pb = b.proposal;
     if (ev.kind === 'conflicting-certificates') return sameSlot(pa, pb) && differ(pa, pb);
     if (ev.kind === 'fork') return pa.deviceId === pb.deviceId && pb.epoch === pa.epoch + 1 && pb.prevHash !== pa.stateHash;
@@ -322,6 +388,22 @@ export function verifyEvidence(m: Membership, ev: Evidence): boolean {
   } catch {
     return false;
   }
+}
+
+/** Offline misbehaviour-proof check. Both artefacts must verify on their own. */
+export function verifyEvidence(m: Membership, ev: unknown): boolean {
+  const e = normaliseEvidence(ev, 4 * m.members.size + 16);
+  return e !== null && evidenceValid(m, e);
+}
+
+/**
+ * Verify a proof and return the frozen snapshot that verified, or null. This is the call to use when
+ * the proof will be acted on (logged, forwarded, punished): the returned object is exactly what was
+ * checked, whatever the input object does afterwards.
+ */
+export function acceptEvidence(m: Membership, ev: unknown): Evidence | null {
+  const e = normaliseEvidence(ev, 4 * m.members.size + 16);
+  return e !== null && evidenceValid(m, e) ? e : null;
 }
 
 export interface ReplicaConfig extends Membership {
@@ -354,15 +436,29 @@ export class Replica {
   private readonly evidenceKeys = new Set<string>();
   private readonly work: (() => void)[] = [];
   private draining = false;
-  readonly evidence: Evidence[] = [];
-  readonly rejected: Record<string, number> = {};
+  private readonly evidenceLog: Evidence[] = [];
+  private readonly rejectCounts: Record<string, number> = {};
   lastInternalError: string | null = null;
 
   constructor(cfg: ReplicaConfig) {
     if (!cfg.members.has(cfg.id)) throw new RangeError('replica id must be a member');
-    this.cfg = cfg;
+    // Static membership means static: copy the member map AND every key buffer, and the secret key, so a later
+    // edit of the caller's Map or an in-place overwrite of a key buffer cannot change who counts (q is fixed here).
+    const members = new Map<string, Uint8Array>();
+    for (const [id, pk] of cfg.members) members.set(id, Uint8Array.from(pk));
+    this.cfg = { ...cfg, members, secretKey: Uint8Array.from(cfg.secretKey) };
     this.id = cfg.id;
-    this.q = quorumSize(cfg.members.size);
+    this.q = quorumSize(members.size);
+  }
+
+  /** Recorded misbehaviour proofs: a frozen array of deep-frozen entries. Editing it changes nothing here. */
+  get evidence(): readonly Evidence[] {
+    return Object.freeze([...this.evidenceLog]);
+  }
+
+  /** Rejection counters by reason (a frozen copy). */
+  get rejected(): Readonly<Record<string, number>> {
+    return Object.freeze({ ...this.rejectCounts });
   }
 
   head(deviceId: string): { epoch: number; stateHash: string } {
@@ -403,7 +499,7 @@ export class Replica {
     const slot = slotKey(deviceId, h.epoch + 1, 0);
     const prior = this.proposeLock.get(slot);
     if (prior) {
-      if (prior.stateHash === sha256Hex(st.canon)) return prior;
+      if (prior.stateHash === sha256Hex(st.canon)) return structuredClone(prior); // a copy: never the object this replica keeps
       throw new Error(`${this.id} already proposed a different state for ${deviceId} epoch ${h.epoch + 1}; signing a second would be equivocation`);
     }
     const msg = buildProposal(this.cfg.scheme, this.cfg.secretKey, { chain: this.cfg.chain, deviceId, epoch: h.epoch + 1, view: 0, prevHash: h.stateHash, proposer: this.id, state: st.value });
@@ -411,7 +507,7 @@ export class Replica {
     this.proposeLock.set(slot, stored);
     this.safeSend('*', msg);
     this.guarded(() => this.onPropose(stored));
-    return msg;
+    return structuredClone(stored);
   }
 
   /**
@@ -421,21 +517,22 @@ export class Replica {
   receive(_from: string, msg: unknown): void {
     this.guarded(() => {
       let kind: unknown;
+      const r = msg as Record<string, unknown>;
       try {
-        kind = typeof msg === 'object' && msg !== null ? (msg as { kind?: unknown }).kind : undefined;
+        kind = typeof msg === 'object' && msg !== null ? r.kind : undefined; // the ONLY read of `kind`
       } catch {
         kind = undefined;
       }
       if (kind === 'propose') {
-        const p = normaliseProposal(msg);
+        const p = proposalFields(r);
         return p ? this.onPropose(deepFreeze(p)) : this.reject('malformed-proposal');
       }
       if (kind === 'echo') {
-        const e = normaliseEcho(msg);
+        const e = echoFields(r);
         return e ? this.onEcho(deepFreeze(e)) : this.reject('malformed-echo');
       }
       if (kind === 'commit') {
-        const c = normaliseCommit(msg, 4 * this.cfg.members.size + 16);
+        const c = commitFields(r, 4 * this.cfg.members.size + 16);
         return c ? this.onCommit(deepFreeze(c)) : this.reject('malformed-certificate');
       }
       this.reject('unknown-kind');
@@ -476,13 +573,13 @@ export class Replica {
   }
 
   private reject(reason: string): void {
-    this.rejected[reason] = (this.rejected[reason] ?? 0) + 1;
+    this.rejectCounts[reason] = (this.rejectCounts[reason] ?? 0) + 1;
   }
 
   private addEvidence(key: string, ev: Evidence): void {
     if (this.evidenceKeys.has(key)) return;
     this.evidenceKeys.add(key);
-    this.evidence.push(structuredClone(ev));
+    this.evidenceLog.push(deepFreeze(structuredClone(ev))); // detached AND frozen: the accessor hands out these objects
   }
 
   private onPropose(p: ProposeMsg): void {
