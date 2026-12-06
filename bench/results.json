@@ -1,0 +1,1531 @@
+{
+  "commit": "5410cc6",
+  "node": "v24.13.0",
+  "n": 25,
+  "d": 50,
+  "seeds": 50,
+  "paired": {
+    "ALIE (Baruch et al. 2019)": {
+      "legacyBetter": 5,
+      "fltrustBetter": 45,
+      "ties": 0,
+      "meanDiff": 0.14295156409612444
+    },
+    "IPM eps=0.1 (Xie et al. 2019)": {
+      "legacyBetter": 0,
+      "fltrustBetter": 50,
+      "ties": 0,
+      "meanDiff": 0.3247038505322539
+    }
+  },
+  "results": {
+    "no attack": {
+      "mean": {
+        "0": {
+          "meanRelErr": 0.1990755853749739,
+          "meanCos": 0.980719096421343,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "coordinate median": {
+        "0": {
+          "meanRelErr": 0.2512013597013711,
+          "meanCos": 0.9698057019423884,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "trimmed mean (beta=f)": {
+        "0": {
+          "meanRelErr": 0.1990755853749739,
+          "meanCos": 0.980719096421343,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Krum": {
+        "0": {
+          "meanRelErr": 0.8135354349130332,
+          "meanCos": 0.7691906382574585,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Multi-Krum (m=n-f)": {
+        "0": {
+          "meanRelErr": 0.1990755853749739,
+          "meanCos": 0.980719096421343,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Bulyan": {
+        "0": {
+          "meanRelErr": 0.1990755853749739,
+          "meanCos": 0.980719096421343,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "FLTrust": {
+        "0": {
+          "meanRelErr": 0.2203368702115528,
+          "meanCos": 0.9807575778678025,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, DP off": {
+        "0": {
+          "meanRelErr": 0.5170341460549398,
+          "meanCos": 0.9783237096330129,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, as shipped (DP on)": {
+        "0": {
+          "meanRelErr": 47.30639468628719,
+          "meanCos": 0.02782418769239843,
+          "dirLost": 20,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      }
+    },
+    "Gaussian noise (sigma=100)": {
+      "mean": {
+        "3": {
+          "meanRelErr": 6.660389960952403,
+          "meanCos": 0.13002091186923304,
+          "dirLost": 8,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 8.891073766806254,
+          "meanCos": 0.06881198839813828,
+          "dirLost": 18,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 11.330628677107063,
+          "meanCos": 0.05818984609967344,
+          "dirLost": 13,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "coordinate median": {
+        "3": {
+          "meanRelErr": 0.27690037788197425,
+          "meanCos": 0.9646471607217875,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.3075264744669819,
+          "meanCos": 0.9563904572678363,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.3648482266296055,
+          "meanCos": 0.9396044548064867,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "trimmed mean (beta=f)": {
+        "3": {
+          "meanRelErr": 0.2528074987950127,
+          "meanCos": 0.9703517545299004,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.28988722706268855,
+          "meanCos": 0.9605217129590469,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.34939704381001235,
+          "meanCos": 0.9441336263367824,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Krum": {
+        "3": {
+          "meanRelErr": 0.8160293316408342,
+          "meanCos": 0.7791666510192465,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.8234130630037366,
+          "meanCos": 0.7693012498237296,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.8219176885981981,
+          "meanCos": 0.7702719431904984,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Multi-Krum (m=n-f)": {
+        "3": {
+          "meanRelErr": 0.21492671409732947,
+          "meanCos": 0.9782576187632647,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2270149550703266,
+          "meanCos": 0.9754728451270345,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.2407625784092241,
+          "meanCos": 0.9724144112386209,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Bulyan": {
+        "3": {
+          "meanRelErr": 0.31924068558142177,
+          "meanCos": 0.9539759801403903,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.34784412530718956,
+          "meanCos": 0.9460515445899428,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 0,
+          "na": true,
+          "n": 0
+        }
+      },
+      "FLTrust": {
+        "3": {
+          "meanRelErr": 0.22315326887825612,
+          "meanCos": 0.977873312794512,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.24051341938123424,
+          "meanCos": 0.9753786415263752,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.24318744478933077,
+          "meanCos": 0.9726375918719762,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, DP off": {
+        "3": {
+          "meanRelErr": 0.5819835544861222,
+          "meanCos": 0.9693732087868824,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.628883838271421,
+          "meanCos": 0.9509137091052822,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.8072662072330702,
+          "meanCos": 0.8459893117808938,
+          "dirLost": 0,
+          "fails": 3,
+          "na": false,
+          "n": 47
+        }
+      },
+      "legacy v1 pipeline, as shipped (DP on)": {
+        "3": {
+          "meanRelErr": 48.57423037804031,
+          "meanCos": 0.03709221301647275,
+          "dirLost": 20,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 47.812411475959806,
+          "meanCos": 0.021321144451559745,
+          "dirLost": 25,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 47.4090825248492,
+          "meanCos": 0.005482814998041466,
+          "dirLost": 24,
+          "fails": 3,
+          "na": false,
+          "n": 47
+        }
+      }
+    },
+    "sign flip (-1 x mean)": {
+      "mean": {
+        "3": {
+          "meanRelErr": 0.28498737492261683,
+          "meanCos": 0.9782576187632646,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4230492154090553,
+          "meanCos": 0.9754728451270341,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.6452232771346399,
+          "meanCos": 0.9724144112386207,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "coordinate median": {
+        "3": {
+          "meanRelErr": 0.31272129546471733,
+          "meanCos": 0.9527565533593083,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4228270895860841,
+          "meanCos": 0.9240290798257362,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.69627273025372,
+          "meanCos": 0.7651264493055961,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "trimmed mean (beta=f)": {
+        "3": {
+          "meanRelErr": 0.2988261990366178,
+          "meanCos": 0.9675417589102742,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4450927233626001,
+          "meanCos": 0.9421327147135246,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.7319830677989856,
+          "meanCos": 0.7817240057082467,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Krum": {
+        "3": {
+          "meanRelErr": 0.8160293316408342,
+          "meanCos": 0.7791666510192465,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.8234130630037366,
+          "meanCos": 0.7693012498237296,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.8219176885981981,
+          "meanCos": 0.7702719431904984,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Multi-Krum (m=n-f)": {
+        "3": {
+          "meanRelErr": 0.21492671409732947,
+          "meanCos": 0.9782576187632647,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2270149550703266,
+          "meanCos": 0.9754728451270345,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.24923638504577791,
+          "meanCos": 0.9714741868220483,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Bulyan": {
+        "3": {
+          "meanRelErr": 0.34798040270667085,
+          "meanCos": 0.9397142721309893,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4214990670087416,
+          "meanCos": 0.9074752767168603,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 0,
+          "na": true,
+          "n": 0
+        }
+      },
+      "FLTrust": {
+        "3": {
+          "meanRelErr": 0.22429124825014812,
+          "meanCos": 0.9779714571271889,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2417179987627197,
+          "meanCos": 0.9757315903368862,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.24345667086100442,
+          "meanCos": 0.9728832519911208,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, DP off": {
+        "3": {
+          "meanRelErr": 0.5450397844427077,
+          "meanCos": 0.9692631948274623,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.5664218492949737,
+          "meanCos": 0.9525410689077285,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 50,
+          "na": false,
+          "n": 0
+        }
+      },
+      "legacy v1 pipeline, as shipped (DP on)": {
+        "3": {
+          "meanRelErr": 48.574138283853074,
+          "meanCos": 0.037927876954750105,
+          "dirLost": 20,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 47.81332805751651,
+          "meanCos": 0.022735575308826767,
+          "dirLost": 24,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 50,
+          "na": false,
+          "n": 0
+        }
+      }
+    },
+    "scaling (100 x honest)": {
+      "mean": {
+        "3": {
+          "meanRelErr": 14.02531371944496,
+          "meanCos": 0.8681132750876713,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 21.81674637474831,
+          "meanCos": 0.9043149287538103,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 34.47206378693376,
+          "meanCos": 0.9248819896655676,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "coordinate median": {
+        "3": {
+          "meanRelErr": 0.3114842052776866,
+          "meanCos": 0.9680602788490204,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.38147725174603103,
+          "meanCos": 0.9661928734541955,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.5684417345781986,
+          "meanCos": 0.9615171534218534,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "trimmed mean (beta=f)": {
+        "3": {
+          "meanRelErr": 0.31267208632084115,
+          "meanCos": 0.9749074531395866,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4038038833854193,
+          "meanCos": 0.9712118999653577,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.6044570797286787,
+          "meanCos": 0.9651728637591691,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Krum": {
+        "3": {
+          "meanRelErr": 0.8160293316408342,
+          "meanCos": 0.7791666510192465,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.8234130630037366,
+          "meanCos": 0.7693012498237296,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.8219176885981981,
+          "meanCos": 0.7702719431904984,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Multi-Krum (m=n-f)": {
+        "3": {
+          "meanRelErr": 0.21492671409732947,
+          "meanCos": 0.9782576187632647,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2270149550703266,
+          "meanCos": 0.9754728451270345,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.2407625784092241,
+          "meanCos": 0.9724144112386209,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Bulyan": {
+        "3": {
+          "meanRelErr": 0.31924068558142177,
+          "meanCos": 0.9539759801403903,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.34784412530718956,
+          "meanCos": 0.9460515445899428,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 0,
+          "na": true,
+          "n": 0
+        }
+      },
+      "FLTrust": {
+        "3": {
+          "meanRelErr": 0.23300464303505414,
+          "meanCos": 0.9758805759929827,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.25659072430335267,
+          "meanCos": 0.9721113095089342,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.26282800594612193,
+          "meanCos": 0.968267073327497,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, DP off": {
+        "3": {
+          "meanRelErr": 0.544532836532619,
+          "meanCos": 0.9664884790889243,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.5610379173740012,
+          "meanCos": 0.9503063711697293,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.5949470356772384,
+          "meanCos": 0.9206195400960907,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, as shipped (DP on)": {
+        "3": {
+          "meanRelErr": 48.57512954028178,
+          "meanCos": 0.03796842762367919,
+          "dirLost": 20,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 47.81390827488998,
+          "meanCos": 0.02288996218732764,
+          "dirLost": 24,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 47.659622553095886,
+          "meanCos": 0.021608888891215747,
+          "dirLost": 21,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      }
+    },
+    "ALIE (Baruch et al. 2019)": {
+      "mean": {
+        "3": {
+          "meanRelErr": 0.21581978410879699,
+          "meanCos": 0.9769793967776308,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.24501229660315438,
+          "meanCos": 0.9704465316004673,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.35311084786392455,
+          "meanCos": 0.9500551658266508,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "coordinate median": {
+        "3": {
+          "meanRelErr": 0.27773887798562535,
+          "meanCos": 0.9627446175308502,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.3997908868828799,
+          "meanCos": 0.9341733189690399,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.681544355639559,
+          "meanCos": 0.7838721565751555,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "trimmed mean (beta=f)": {
+        "3": {
+          "meanRelErr": 0.22201849733805606,
+          "meanCos": 0.9754083880179217,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2782605653785615,
+          "meanCos": 0.9642558179060906,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.5777413806183617,
+          "meanCos": 0.8758134074095153,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Krum": {
+        "3": {
+          "meanRelErr": 0.32089674327349266,
+          "meanCos": 0.9620247818596676,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.5114251406932513,
+          "meanCos": 0.9169973284349062,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.8470787818086396,
+          "meanCos": 0.5800459754335472,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Multi-Krum (m=n-f)": {
+        "3": {
+          "meanRelErr": 0.23233637146170572,
+          "meanCos": 0.9731884453512888,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2791172837039722,
+          "meanCos": 0.9617715919353671,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.489539068399201,
+          "meanCos": 0.9055894269420449,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Bulyan": {
+        "3": {
+          "meanRelErr": 0.3085626276034408,
+          "meanCos": 0.9528002334932136,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4863380031749818,
+          "meanCos": 0.9113788069892145,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 0,
+          "na": true,
+          "n": 0
+        }
+      },
+      "FLTrust": {
+        "3": {
+          "meanRelErr": 0.2519258960313964,
+          "meanCos": 0.9753911089040649,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.32102625824127984,
+          "meanCos": 0.9626283326842523,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.44665568419052404,
+          "meanCos": 0.905562095300545,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, DP off": {
+        "3": {
+          "meanRelErr": 0.4784297829575763,
+          "meanCos": 0.9693419705144538,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4639778223374043,
+          "meanCos": 0.9451889505058262,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.785464201407694,
+          "meanCos": 0.6487969911442043,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, as shipped (DP on)": {
+        "3": {
+          "meanRelErr": 48.575997987963916,
+          "meanCos": 0.039468659056348845,
+          "dirLost": 19,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 47.808406519980345,
+          "meanCos": 0.025539964019546745,
+          "dirLost": 24,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 47.66508887011596,
+          "meanCos": 0.01902944040230422,
+          "dirLost": 23,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      }
+    },
+    "IPM eps=0.1 (Xie et al. 2019)": {
+      "mean": {
+        "3": {
+          "meanRelErr": 0.22427691205607597,
+          "meanCos": 0.9782576187632647,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.28272806380339227,
+          "meanCos": 0.9754728451270341,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.3837984762787992,
+          "meanCos": 0.9724144112386209,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "coordinate median": {
+        "3": {
+          "meanRelErr": 0.3125852271893221,
+          "meanCos": 0.9528055077514987,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.42151270767151844,
+          "meanCos": 0.9248772118847203,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.6761728950396692,
+          "meanCos": 0.79698722732375,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "trimmed mean (beta=f)": {
+        "3": {
+          "meanRelErr": 0.24875436476995016,
+          "meanCos": 0.9752207250764444,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.3656292097845703,
+          "meanCos": 0.9633267929359262,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.6177242295958919,
+          "meanCos": 0.9010061328710011,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Krum": {
+        "3": {
+          "meanRelErr": 0.8163896744872489,
+          "meanCos": 0.7664270002497611,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.9492570694979731,
+          "meanCos": -0.07448819778408661,
+          "dirLost": 24,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 1.1004208919733194,
+          "meanCos": -0.9724144112386207,
+          "dirLost": 50,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Multi-Krum (m=n-f)": {
+        "3": {
+          "meanRelErr": 0.24867392680023961,
+          "meanCos": 0.9736391836352597,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.34491754073528236,
+          "meanCos": 0.9659601359067389,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.5562975859711277,
+          "meanCos": 0.9441035396247315,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Bulyan": {
+        "3": {
+          "meanRelErr": 0.424422000337467,
+          "meanCos": 0.9064465171962156,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.6201780828601635,
+          "meanCos": 0.7862460385479025,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 0,
+          "na": true,
+          "n": 0
+        }
+      },
+      "FLTrust": {
+        "3": {
+          "meanRelErr": 0.22429124825014812,
+          "meanCos": 0.9779714571271889,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2417179987627197,
+          "meanCos": 0.9757315903368862,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.24345667086100442,
+          "meanCos": 0.9728832519911208,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, DP off": {
+        "3": {
+          "meanRelErr": 0.5450397844427077,
+          "meanCos": 0.9692631948274623,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.5664218492949737,
+          "meanCos": 0.9525410689077285,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 50,
+          "na": false,
+          "n": 0
+        }
+      },
+      "legacy v1 pipeline, as shipped (DP on)": {
+        "3": {
+          "meanRelErr": 48.574138283853074,
+          "meanCos": 0.037927876954750105,
+          "dirLost": 20,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 47.81332805751651,
+          "meanCos": 0.022735575308826767,
+          "dirLost": 24,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 50,
+          "na": false,
+          "n": 0
+        }
+      }
+    },
+    "IPM eps=100 (Xie et al. 2019)": {
+      "mean": {
+        "3": {
+          "meanRelErr": 12.43479127394978,
+          "meanCos": -0.9782576187632647,
+          "dirLost": 50,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 20.6300755219715,
+          "meanCos": -0.9754728451270341,
+          "dirLost": 50,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 33.23130336253146,
+          "meanCos": -0.9724144112386209,
+          "dirLost": 50,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "coordinate median": {
+        "3": {
+          "meanRelErr": 0.31272129546471733,
+          "meanCos": 0.9527565533593083,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.42288464837530554,
+          "meanCos": 0.9239932239301234,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.6979652076598265,
+          "meanCos": 0.76215602714469,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "trimmed mean (beta=f)": {
+        "3": {
+          "meanRelErr": 0.3178725525600832,
+          "meanCos": 0.9621748961749793,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.4707492268391188,
+          "meanCos": 0.9284227586915955,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.7658154705453551,
+          "meanCos": 0.7176082537236185,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Krum": {
+        "3": {
+          "meanRelErr": 0.8160293316408342,
+          "meanCos": 0.7791666510192465,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.8234130630037366,
+          "meanCos": 0.7693012498237296,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.8219176885981981,
+          "meanCos": 0.7702719431904984,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Multi-Krum (m=n-f)": {
+        "3": {
+          "meanRelErr": 0.21492671409732947,
+          "meanCos": 0.9782576187632647,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2270149550703266,
+          "meanCos": 0.9754728451270345,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.2407625784092241,
+          "meanCos": 0.9724144112386209,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "Bulyan": {
+        "3": {
+          "meanRelErr": 0.3249103860484875,
+          "meanCos": 0.9487628325935152,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.3703526871490945,
+          "meanCos": 0.9320166871131683,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 0,
+          "na": true,
+          "n": 0
+        }
+      },
+      "FLTrust": {
+        "3": {
+          "meanRelErr": 0.22429124825014812,
+          "meanCos": 0.9779714571271889,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.2417179987627197,
+          "meanCos": 0.9757315903368862,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": 0.24345667086100442,
+          "meanCos": 0.9728832519911208,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        }
+      },
+      "legacy v1 pipeline, DP off": {
+        "3": {
+          "meanRelErr": 0.5450397844427077,
+          "meanCos": 0.9692631948274623,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 0.5664218492949737,
+          "meanCos": 0.9525410689077285,
+          "dirLost": 0,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 50,
+          "na": false,
+          "n": 0
+        }
+      },
+      "legacy v1 pipeline, as shipped (DP on)": {
+        "3": {
+          "meanRelErr": 48.574138283853074,
+          "meanCos": 0.037927876954750105,
+          "dirLost": 20,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "5": {
+          "meanRelErr": 47.81332805751651,
+          "meanCos": 0.022735575308826767,
+          "dirLost": 24,
+          "fails": 0,
+          "na": false,
+          "n": 50
+        },
+        "8": {
+          "meanRelErr": null,
+          "meanCos": null,
+          "dirLost": 0,
+          "fails": 50,
+          "na": false,
+          "n": 0
+        }
+      }
+    }
+  }
+}

@@ -16,7 +16,8 @@
     "test": "node --test --test-reporter=spec test/*.test.ts",
     "typecheck": "tsc -p .",
     "bench": "node bench/run.ts --write",
-    "fuzz": "BFT_FUZZ_SEEDS=3000 BFT_FUZZ_MLDSA_SEEDS=60 node --test test/bft_property.test.ts"
+    "fuzz": "BFT_FUZZ_SEEDS=3000 BFT_FUZZ_MLDSA_SEEDS=60 node --test test/bft_property.test.ts",
+    "mutation": "python3 scripts/mutation_sweep.py . mutation-results.jsonl"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1"
