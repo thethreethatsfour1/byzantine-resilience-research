@@ -1,29 +1,28 @@
 {
   "name": "byzantine-resilience-research",
-  "version": "1.0.0",
-  "description": "⚠️ Research prototype — not production hardened.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "version": "2.0.0",
+  "description": "Paper-faithful Byzantine-robust aggregation (Krum, Multi-Krum, Bulyan, trimmed mean, median, FLTrust) with an adversarial benchmark, and a signed-echo BFT agreement for device registries with ML-DSA signatures, transferable commit certificates and equivocation proofs. Research reference, not production.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Mat Haines",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thethreethatsfour1/byzantine-resilience-research.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/thethreethatsfour1/byzantine-resilience-research/issues"
+  "engines": {
+    "node": ">=22.18"
   },
-  "homepage": "https://github.com/thethreethatsfour1/byzantine-resilience-research#readme",
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "bench": "node bench/run.ts --write",
+    "fuzz": "BFT_FUZZ_SEEDS=3000 BFT_FUZZ_MLDSA_SEEDS=60 node --test test/bft_property.test.ts"
+  },
   "dependencies": {
-    "@noble/post-quantum": "^0.5.4"
+    "@noble/post-quantum": "^0.7.1"
   },
   "devDependencies": {
-    "@types/node": "^25.3.0",
-    "ts-node": "^10.9.2",
+    "@types/node": "^24.10.0",
     "typescript": "^5.9.3"
   }
 }
