@@ -1,3 +1,5 @@
+> **PROPRIETARY — ALL RIGHTS RESERVED.** Current Sybil / ASE development in this repository is not offered as open source. Public visibility does not grant permission to reproduce, implement, redistribute or commercially exploit proprietary material. Commercial or technical licensing requires a separate written agreement with Mathew Cesare Haines. Historical material previously released under an explicit licence remains subject to rights already validly granted under that licence.
+
 # byzantine-resilience-research
 
 Paper-faithful **Byzantine-robust aggregation** (Krum, Multi-Krum, Bulyan, coordinate median, trimmed
