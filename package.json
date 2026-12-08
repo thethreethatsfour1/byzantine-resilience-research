@@ -3,7 +3,7 @@
   "version": "2.1.0",
   "description": "Paper-faithful Byzantine-robust aggregation (Krum, Multi-Krum, Bulyan, trimmed mean, median, FLTrust) with an adversarial benchmark, and a signed-echo BFT agreement for device registries with ML-DSA signatures, transferable commit certificates and equivocation proofs. Research reference, not production.",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "author": "Mat Haines",
   "repository": {
     "type": "git",
@@ -25,5 +25,6 @@
   "devDependencies": {
     "@types/node": "^24.10.0",
     "typescript": "^5.9.3"
-  }
+  },
+  "private": true
 }
